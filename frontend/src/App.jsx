@@ -79,11 +79,12 @@ const EmployeesLayout = () => {
 }
 
 /**
- * HomeRoute: quản trị viên (chủ cửa hàng) không dùng trang chủ công khai → chuyển thẳng về /admin
+ * HomeRoute: quản trị viên và nhân viên không dùng trang chủ công khai → chuyển thẳng về bảng điều khiển tương ứng
  */
 const HomeRoute = () => {
   const { user } = useAuth()
   if (user?.role_name === 'admin') return <Navigate to="/admin" replace />
+  if (user?.role_name === 'staff') return <Navigate to="/staff" replace />
   return <HomePage />
 }
 

@@ -39,10 +39,13 @@ const AppointmentsManagePage = () => {
     const d = searchParams.get('date')
     return !d || d === 'today' ? todayStr() : d
   })
+  const [range, setRange] = useState(() => searchParams.get('range') || '')
   const [allDates, setAllDates] = useState(false)
   const [status, setStatus] = useState(() => searchParams.get('status') || '')
   const [search, setSearch] = useState('')
-  const [mine, setMine] = useState(false)
+  const [mine, setMine] = useState(
+    () => isStaff && (searchParams.get('mine') === 'true' || searchParams.has('date') || searchParams.has('range') || searchParams.has('status'))
+  )
   const [page, setPage] = useState(1)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -83,7 +86,16 @@ const AppointmentsManagePage = () => {
         search: search.trim() || undefined,
         my: isStaff && mine ? 'true' : undefined,
       }
-      if (allDates) { params.from = addDays(todayStr(), -7); params.to = addDays(todayStr(), 7) } else { params.date = date }
+      if (range === 'month') {
+        const today = todayStr()
+        params.from = `${today.slice(0, 7)}-01`
+        params.to = today
+      } else if (allDates) {
+        params.from = addDays(todayStr(), -7)
+        params.to = addDays(todayStr(), 7)
+      } else {
+        params.date = date
+      }
       const res = await axiosClient.get('/appointments', { params })
       setItems(res.data.data.appointments)
       setPagination(res.data.data.pagination)
@@ -92,7 +104,7 @@ const AppointmentsManagePage = () => {
     } finally {
       setLoading(false)
     }
-  }, [page, status, search, mine, isStaff, allDates, date])
+  }, [page, status, search, mine, isStaff, allDates, date, range])
 
   useEffect(() => {
     const timer = setTimeout(load, 250) // chờ người dùng ngừng gõ ô tìm kiếm
@@ -210,12 +222,21 @@ const AppointmentsManagePage = () => {
 
       <div className="bg-white rounded-xl border border-gray-200 p-3 space-y-3">
         <div className="flex flex-wrap items-center gap-2">
-          <input id="f-date" type="date" value={date} disabled={allDates} onChange={resetPage(setDate)} aria-label="Ngày"
+          <input id="f-date" type="date" value={date} disabled={allDates || range === 'month'} onChange={(e) => { setRange(''); setDate(e.target.value); setPage(1) }} aria-label="Ngày"
             className={`${selectClass} disabled:bg-gray-100`} />
           <label className="flex items-center gap-2 text-sm text-gray-600 px-1">
-            <input type="checkbox" checked={allDates} onChange={(e) => { setAllDates(e.target.checked); setPage(1) }} className="accent-pink-600" />
+            <input type="checkbox" checked={allDates} onChange={(e) => { setRange(''); setAllDates(e.target.checked); setPage(1) }} className="accent-pink-600" />
             ±7 ngày
           </label>
+          {range === 'month' && (
+            <button
+              type="button"
+              onClick={() => { setRange(''); setPage(1) }}
+              className="px-2.5 py-1 rounded-full text-xs font-medium bg-pink-50 text-pink-700 border border-pink-200 hover:bg-pink-100"
+            >
+              Trong tháng này ×
+            </button>
+          )}
           <input id="f-search" type="search" value={search} onChange={resetPage(setSearch)} aria-label="Tìm kiếm"
             placeholder="Tìm mã lịch, khách, SĐT, thú cưng..." className={`${selectClass} flex-1 min-w-[200px]`} />
           {isStaff && (

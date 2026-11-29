@@ -2,6 +2,10 @@
 @import "tailwindcss";
 
 /* Custom global styles */
+html, body {
+  overflow-x: clip;
+}
+
 body {
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;

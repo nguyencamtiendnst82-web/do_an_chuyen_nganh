@@ -16,7 +16,7 @@ const Svg = ({ d, className = 'w-4 h-4' }) => (
 const Photo = ({ url, label, tag, tagClass }) =>
   url ? (
     <a href={url} target="_blank" rel="noreferrer" className="group block relative overflow-hidden rounded-xl border border-gray-200 bg-gray-100">
-      <img src={url} alt={label} loading="lazy" className="w-full aspect-[4/3] object-cover transition-transform duration-300 group-hover:scale-105" />
+      <img src={url} alt={label} loading="lazy" className="w-full max-w-full aspect-[4/3] object-cover transition-transform duration-300 group-hover:scale-105" />
       <span className={`absolute top-2 left-2 text-[11px] font-semibold px-2.5 py-1 rounded-full text-white ${tagClass}`}>{tag}</span>
     </a>
   ) : null

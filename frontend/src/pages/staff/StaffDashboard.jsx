@@ -2,12 +2,14 @@ import { useState, useEffect } from 'react'
 import { getStaffDashboard } from '../../api/reportsApi'
 import { useAuth } from '../../contexts/AuthContext'
 import { Link } from 'react-router-dom'
+import AppointmentDetailModal from '../../components/AppointmentDetailModal'
 
 const StaffDashboard = () => {
   const { user } = useAuth()
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [detailId, setDetailId] = useState(null)
 
   const fetchStats = async () => {
     setLoading(true)
@@ -45,19 +47,11 @@ const StaffDashboard = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">
-            Xin chào, <span className="text-pink-600">{user?.full_name}</span>!
-          </h1>
-          <p className="text-sm text-gray-500 mt-1">Chào mừng bạn đến với Bảng điều khiển nhân viên</p>
-        </div>
-        <Link
-          to="/staff/today"
-          className="px-4 py-2 bg-pink-600 hover:bg-pink-700 text-white rounded-xl text-sm font-medium transition shadow-sm inline-flex items-center gap-2"
-        >
-          📋 Bảng điều phối hôm nay (Kanban)
-        </Link>
+      <div>
+        <h1 className="text-2xl font-bold text-gray-900">
+          Xin chào, <span className="text-pink-600">{user?.full_name}</span>!
+        </h1>
+        <p className="text-sm text-gray-500 mt-1">Chào mừng bạn đến với Bảng điều khiển nhân viên</p>
       </div>
 
       {error && (
@@ -68,34 +62,58 @@ const StaffDashboard = () => {
 
       {/* 3 Thẻ số liệu */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-xs">
-          <div className="w-10 h-10 rounded-xl flex items-center justify-center text-xl text-pink-600 bg-pink-50 mb-3">
-            📅
+        <Link
+          to="/staff/appointments?date=today"
+          className="block bg-white rounded-2xl border border-gray-200 p-5 shadow-xs hover:border-pink-300 hover:shadow-md transition cursor-pointer group"
+        >
+          <div className="flex items-center justify-between mb-3">
+            <div className="w-10 h-10 rounded-xl flex items-center justify-center text-xl text-pink-600 bg-pink-50">
+              📅
+            </div>
+            <span className="text-xs text-gray-400 group-hover:text-pink-600 transition">Xem lịch →</span>
           </div>
           <p className="text-sm text-gray-500">Lịch của tôi hôm nay</p>
           <p className="text-2xl font-bold text-gray-900 mt-1">{todayApts.length} lịch</p>
-        </div>
+        </Link>
 
-        <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-xs">
-          <div className="w-10 h-10 rounded-xl flex items-center justify-center text-xl text-emerald-600 bg-emerald-50 mb-3">
-            ✅
+        <Link
+          to="/staff/appointments?date=today&status=completed"
+          className="block bg-white rounded-2xl border border-gray-200 p-5 shadow-xs hover:border-pink-300 hover:shadow-md transition cursor-pointer group"
+        >
+          <div className="flex items-center justify-between mb-3">
+            <div className="w-10 h-10 rounded-xl flex items-center justify-center text-xl text-emerald-600 bg-emerald-50">
+              ✅
+            </div>
+            <span className="text-xs text-gray-400 group-hover:text-pink-600 transition">Xem lịch →</span>
           </div>
           <p className="text-sm text-gray-500">Đã hoàn thành hôm nay</p>
           <p className="text-2xl font-bold text-emerald-600 mt-1">{completedToday} lịch</p>
-        </div>
+        </Link>
 
-        <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-xs">
-          <div className="w-10 h-10 rounded-xl flex items-center justify-center text-xl text-pink-600 bg-pink-50 mb-3">
-            🏆
+        <Link
+          to="/staff/appointments?range=month&status=completed"
+          className="block bg-white rounded-2xl border border-gray-200 p-5 shadow-xs hover:border-pink-300 hover:shadow-md transition cursor-pointer group"
+        >
+          <div className="flex items-center justify-between mb-3">
+            <div className="w-10 h-10 rounded-xl flex items-center justify-center text-xl text-pink-600 bg-pink-50">
+              🏆
+            </div>
+            <span className="text-xs text-gray-400 group-hover:text-pink-600 transition">Xem lịch →</span>
           </div>
           <p className="text-sm text-gray-500">Đã làm trong tháng này</p>
           <p className="text-2xl font-bold text-pink-600 mt-1">{data?.completed_this_month || 0} lịch</p>
-        </div>
+        </Link>
       </div>
 
       {/* Thông tin ca làm việc hôm nay */}
-      <div className="bg-white p-5 rounded-2xl border border-gray-200 shadow-xs">
-        <h2 className="text-base font-semibold text-gray-900 mb-3">Ca làm việc hôm nay</h2>
+      <Link
+        to="/staff/shifts"
+        className="block bg-white p-5 rounded-2xl border border-gray-200 shadow-xs hover:border-pink-300 hover:shadow-md transition cursor-pointer group"
+      >
+        <div className="flex items-center justify-between mb-3">
+          <h2 className="text-base font-semibold text-gray-900">Ca làm việc hôm nay</h2>
+          <span className="text-xs font-medium text-pink-600 group-hover:underline">Ca làm của tôi →</span>
+        </div>
         {data?.my_shift_today ? (
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-xl bg-pink-50 border border-pink-100">
             <div>
@@ -112,11 +130,11 @@ const StaffDashboard = () => {
             </span>
           </div>
         ) : (
-          <div className="p-6 text-center text-gray-400 bg-gray-50 rounded-xl">
+          <div className="p-6 text-center text-gray-400 bg-gray-50 rounded-xl group-hover:text-pink-600 group-hover:bg-pink-50/40 transition">
             Hôm nay bạn không có phân ca làm việc nào.
           </div>
         )}
-      </div>
+      </Link>
 
       {/* Lịch hôm nay đang chờ xử lý */}
       <div className="bg-white p-5 rounded-2xl border border-gray-200 shadow-xs">
@@ -142,7 +160,11 @@ const StaffDashboard = () => {
               </thead>
               <tbody className="divide-y divide-gray-100">
                 {todayApts.map((a) => (
-                  <tr key={a.id} className="hover:bg-gray-50">
+                  <tr
+                    key={a.id}
+                    onClick={() => setDetailId(a.id)}
+                    className="hover:bg-pink-50/50 cursor-pointer transition"
+                  >
                     <td className="px-4 py-3 font-medium text-gray-900">
                       {a.start_time.slice(0, 5)} - {a.end_time.slice(0, 5)}
                     </td>
@@ -166,6 +188,15 @@ const StaffDashboard = () => {
           </div>
         )}
       </div>
+
+      {detailId && (
+        <AppointmentDetailModal
+          id={detailId}
+          staffMode
+          onClose={() => setDetailId(null)}
+          onChanged={fetchStats}
+        />
+      )}
     </div>
   )
 }
