@@ -102,6 +102,7 @@ const colName = (i) => {
 
 const STYLES = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+<numFmts count="1"><numFmt numFmtId="164" formatCode="0.0"/></numFmts>
 <fonts count="4">
 <font><sz val="11"/><name val="Calibri"/></font>
 <font><b/><sz val="14"/><color rgb="FFE6007E"/><name val="Calibri"/></font>
@@ -119,7 +120,7 @@ const STYLES = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <border><left style="thin"><color rgb="FFE5E7EB"/></left><right style="thin"><color rgb="FFE5E7EB"/></right><top style="thin"><color rgb="FFE5E7EB"/></top><bottom style="thin"><color rgb="FFE5E7EB"/></bottom><diagonal/></border>
 </borders>
 <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
-<cellXfs count="9">
+<cellXfs count="14">
 <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
 <xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>
 <xf numFmtId="0" fontId="2" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
@@ -129,12 +130,22 @@ const STYLES = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <xf numFmtId="3" fontId="3" fillId="3" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
 <xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
 <xf numFmtId="0" fontId="3" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
+<xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+<xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
+<xf numFmtId="164" fontId="3" fillId="3" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
+<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+<xf numFmtId="0" fontId="3" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
 </cellXfs>
 <cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>
 </styleSheet>`;
 
-const S = { title: 1, header: 2, text: 3, money: 4, sumText: 5, sumMoney: 6, num: 7, sumNum: 8 };
+const S = { bold: 9, title: 1, header: 2, text: 3, money: 4, sumText: 5, sumMoney: 6, num: 7, sumNum: 8, pct: 10, sumPct: 11, center: 12, sumCenter: 13 };
+const PCT_KEY = /rate|percent/i;
+const ID_KEY = /(^|_)id$/i;
 const MONEY_KEY = /revenue|avg_per|amount|price/i;
+
+// Ngày dạng YYYY-MM-DD trong chuỗi bất kỳ → DD/MM/YYYY
+const formatDatesInText = (t) => String(t).replace(/(\d{4})-(\d{2})-(\d{2})/g, '$3/$2/$1');
 
 const formatDate = (v) => {
   const m = typeof v === 'string' && v.match(/^(\d{4})-(\d{2})-(\d{2})$/);
@@ -142,7 +153,7 @@ const formatDate = (v) => {
 };
 
 export const toXlsx = (headers, rows, options = {}) => {
-  const { title = 'BÁO CÁO HỆ THỐNG PET SPA', dateRange = '', summaryRow = null } = options;
+  const { title = 'BÁO CÁO HỆ THỐNG PET SPA', dateRange = '', summaryRow = null, exportedBy = '' } = options;
   const widths = headers.map((h) => String(h.label).length + 4);
   const sheetRows = [];
   let r = 1;
@@ -161,8 +172,18 @@ export const toXlsx = (headers, rows, options = {}) => {
     r += 1;
   };
   pushInfo(`HỆ THỐNG QUẢN LÝ PET SPA - ${String(title).toUpperCase()}`, S.title);
-  if (dateRange) pushInfo(`Kỳ báo cáo: ${dateRange}`, 0);
+  if (dateRange) pushInfo(`Kỳ báo cáo: ${formatDatesInText(dateRange)}`, 0);
   pushInfo(`Ngày xuất file: ${new Date().toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })}`, 0);
+  if (exportedBy) pushInfo(`Người xuất: ${exportedBy}`, 0);
+  // Tóm tắt nhanh đầu báo cáo (lấy từ dòng tổng cộng)
+  if (summaryRow) {
+    headers.forEach((h) => {
+      const v = summaryRow[h.key];
+      if (typeof v === 'number' && Number.isFinite(v)) {
+        pushInfo(`${h.label}: ${v.toLocaleString('en-US')}`, S.bold);
+      }
+    });
+  }
   r += 1; // dòng trống
 
   // Dòng tiêu đề cột
@@ -178,6 +199,8 @@ export const toXlsx = (headers, rows, options = {}) => {
       if (h.isDate || h.key === 'period' || h.key === 'date') val = formatDate(val);
       if (typeof val === 'number' && Number.isFinite(val)) {
         bump(c, MONEY_KEY.test(h.key) ? val.toLocaleString('en-US') : String(val));
+        if (ID_KEY.test(h.key)) return numCell(c, r, val, S.center);
+        if (PCT_KEY.test(h.key)) return numCell(c, r, val, S.pct);
         return numCell(c, r, val, MONEY_KEY.test(h.key) ? S.money : S.num);
       }
       bump(c, val);
@@ -194,6 +217,7 @@ export const toXlsx = (headers, rows, options = {}) => {
       const val = summaryRow[h.key];
       if (typeof val === 'number' && Number.isFinite(val)) {
         bump(c, val.toLocaleString('en-US'));
+        if (PCT_KEY.test(h.key)) return numCell(c, r, val, S.sumPct);
         return numCell(c, r, val, MONEY_KEY.test(h.key) ? S.sumMoney : S.sumNum);
       }
       return strCell(c, r, val === undefined ? '' : val, S.sumText);
@@ -212,6 +236,7 @@ export const toXlsx = (headers, rows, options = {}) => {
 ${merges.length ? `<mergeCells count="${merges.length}">${merges.map((m) => `<mergeCell ref="${m}"/>`).join('')}</mergeCells>` : ''}
 <pageMargins left="0.5" right="0.5" top="0.75" bottom="0.75" header="0.3" footer="0.3"/>
 <pageSetup orientation="landscape" fitToHeight="0"/>
+<ignoredErrors><ignoredError sqref="A1:Z2000" numberStoredAsText="1"/></ignoredErrors>
 </worksheet>`;
 
   return zipFiles([

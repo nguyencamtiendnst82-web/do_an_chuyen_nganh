@@ -24,7 +24,7 @@ const handleOutput = (res, result, successMsg = 'Lấy báo cáo thành công.')
 export const revenueReport = async (req, res, next) => {
   try {
     const validated = parseDateRange(req.query);
-    const result = await reportService.getRevenue(validated);
+    const result = await reportService.getRevenue({ ...validated, exportedBy: req.user?.full_name });
     return handleOutput(res, result, 'Báo cáo doanh thu theo kỳ.');
   } catch (err) {
     return next(err);
@@ -39,7 +39,7 @@ export const servicesReport = async (req, res, next) => {
     if (from || to) {
       parseDateRange({ from: from || '2000-01-01', to: to || '2099-12-31' });
     }
-    const result = await reportService.getServices({ from, to, format });
+    const result = await reportService.getServices({ from, to, format, exportedBy: req.user?.full_name });
     return handleOutput(res, result, 'Báo cáo dịch vụ bán chạy.');
   } catch (err) {
     return next(err);
@@ -54,7 +54,7 @@ export const employeesReport = async (req, res, next) => {
     if (from || to) {
       parseDateRange({ from: from || '2000-01-01', to: to || '2099-12-31' });
     }
-    const result = await reportService.getEmployees({ from, to, format });
+    const result = await reportService.getEmployees({ from, to, format, exportedBy: req.user?.full_name });
     return handleOutput(res, result, 'Báo cáo hiệu suất nhân viên.');
   } catch (err) {
     return next(err);
@@ -69,7 +69,7 @@ export const appointmentsReport = async (req, res, next) => {
     if (from || to) {
       parseDateRange({ from: from || '2000-01-01', to: to || '2099-12-31' });
     }
-    const result = await reportService.getAppointments({ from, to, format });
+    const result = await reportService.getAppointments({ from, to, format, exportedBy: req.user?.full_name });
     return handleOutput(res, result, 'Báo cáo lịch hẹn theo trạng thái và khung giờ.');
   } catch (err) {
     return next(err);
@@ -79,7 +79,7 @@ export const appointmentsReport = async (req, res, next) => {
 export const customersReport = async (req, res, next) => {
   try {
     const validated = parseDateRange(req.query);
-    const result = await reportService.getCustomers(validated);
+    const result = await reportService.getCustomers({ ...validated, exportedBy: req.user?.full_name });
     return handleOutput(res, result, 'Báo cáo thống kê khách hàng.');
   } catch (err) {
     return next(err);

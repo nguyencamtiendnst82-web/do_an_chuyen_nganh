@@ -2,7 +2,7 @@ import reportRepository from '../repositories/reportRepository.js';
 import systemLogRepository from '../repositories/systemLogRepository.js';
 import { buildExportFile } from '../utils/csvExport.js';
 
-export const getRevenue = async ({ from, to, groupBy = 'day', format = 'json' }) => {
+export const getRevenue = async ({ from, to, groupBy = 'day', format = 'json', exportedBy }) => {
   const data = await reportRepository.getRevenueReport(from, to, groupBy);
 
   if (format === 'csv' || format === 'xlsx') {
@@ -24,6 +24,7 @@ export const getRevenue = async ({ from, to, groupBy = 'day', format = 'json' })
     };
 
     return buildExportFile(format, headers, data, {
+      exportedBy,
       title: 'Báo cáo doanh thu',
       dateRange: `Từ ${from} đến ${to}`,
       summaryRow,
@@ -33,7 +34,7 @@ export const getRevenue = async ({ from, to, groupBy = 'day', format = 'json' })
   return { isCsv: false, data };
 };
 
-export const getServices = async ({ from, to, format = 'json' }) => {
+export const getServices = async ({ from, to, format = 'json', exportedBy }) => {
   const data = await reportRepository.getServicesReport(from, to);
 
   if (format === 'csv' || format === 'xlsx') {
@@ -48,6 +49,7 @@ export const getServices = async ({ from, to, format = 'json' }) => {
     const totalRev = data.reduce((sum, r) => sum + r.total_revenue, 0);
 
     return buildExportFile(format, headers, data, {
+      exportedBy,
       title: 'Báo cáo dịch vụ bán chạy',
       dateRange: from && to ? `Từ ${from} đến ${to}` : 'Toàn bộ thời gian',
       summaryRow: {
@@ -60,7 +62,7 @@ export const getServices = async ({ from, to, format = 'json' }) => {
   return { isCsv: false, data };
 };
 
-export const getEmployees = async ({ from, to, format = 'json' }) => {
+export const getEmployees = async ({ from, to, format = 'json', exportedBy }) => {
   const data = await reportRepository.getEmployeesReport(from, to);
 
   if (format === 'csv' || format === 'xlsx') {
@@ -81,12 +83,14 @@ export const getEmployees = async ({ from, to, format = 'json' }) => {
     const totalRev = data.reduce((sum, r) => sum + r.total_revenue, 0);
 
     return buildExportFile(format, headers, data, {
+      exportedBy,
       title: 'Báo cáo hiệu suất nhân viên',
       dateRange: from && to ? `Từ ${from} đến ${to}` : 'Toàn bộ thời gian',
       summaryRow: {
         completed_count: totalCompleted,
         cancelled_count: totalCancelled,
         total_assigned: totalAssigned,
+        cancel_rate: totalAssigned > 0 ? Number(((totalCancelled / totalAssigned) * 100).toFixed(1)) : 0,
         total_revenue: totalRev,
       },
     }, `hieu_suat_nhan_vien_${from || 'all'}`);
@@ -95,7 +99,7 @@ export const getEmployees = async ({ from, to, format = 'json' }) => {
   return { isCsv: false, data };
 };
 
-export const getAppointments = async ({ from, to, format = 'json' }) => {
+export const getAppointments = async ({ from, to, format = 'json', exportedBy }) => {
   const data = await reportRepository.getAppointmentsReport(from, to);
 
   if (format === 'csv' || format === 'xlsx') {
@@ -106,6 +110,7 @@ export const getAppointments = async ({ from, to, format = 'json' }) => {
     const totalApt = (data.by_status || []).reduce((sum, r) => sum + r.count, 0);
 
     return buildExportFile(format, headers, data.by_status, {
+      exportedBy,
       title: 'Báo cáo lịch hẹn theo trạng thái',
       dateRange: from && to ? `Từ ${from} đến ${to}` : 'Toàn bộ thời gian',
       summaryRow: { count: totalApt },
@@ -115,7 +120,7 @@ export const getAppointments = async ({ from, to, format = 'json' }) => {
   return { isCsv: false, data };
 };
 
-export const getCustomers = async ({ from, to, format = 'json' }) => {
+export const getCustomers = async ({ from, to, format = 'json', exportedBy }) => {
   const data = await reportRepository.getCustomersReport(from, to);
 
   if (format === 'csv' || format === 'xlsx') {
@@ -126,6 +131,7 @@ export const getCustomers = async ({ from, to, format = 'json' }) => {
     const totalNew = (data.new_customers_by_date || []).reduce((sum, r) => sum + r.new_count, 0);
 
     return buildExportFile(format, headers, data.new_customers_by_date, {
+      exportedBy,
       title: 'Báo cáo khách hàng mới',
       dateRange: `Từ ${from} đến ${to}`,
       summaryRow: { new_count: totalNew },

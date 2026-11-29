@@ -25,6 +25,19 @@ const EMPTY_SHIFT_FORM = {
   is_active: true,
 };
 
+// Mỗi nhân viên một màu nhạt (theo thứ tự trong danh sách) để dễ phân biệt trên bảng tuần
+const EMP_COLORS = [
+  'bg-pink-100 hover:bg-pink-200 text-pink-900 border-pink-200',
+  'bg-sky-100 hover:bg-sky-200 text-sky-900 border-sky-200',
+  'bg-emerald-100 hover:bg-emerald-200 text-emerald-900 border-emerald-200',
+  'bg-amber-100 hover:bg-amber-200 text-amber-900 border-amber-200',
+  'bg-violet-100 hover:bg-violet-200 text-violet-900 border-violet-200',
+  'bg-teal-100 hover:bg-teal-200 text-teal-900 border-teal-200',
+  'bg-orange-100 hover:bg-orange-200 text-orange-900 border-orange-200',
+  'bg-lime-100 hover:bg-lime-200 text-lime-900 border-lime-200',
+]
+const SELECT_ARROW = 'appearance-none pl-3.5 pr-9 bg-no-repeat bg-[right_0.75rem_center] bg-[length:1rem] bg-[url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2020%2020%27%20fill=%27%2364748B%27%3E%3Cpath%20fill-rule=%27evenodd%27%20d=%27M5.23%207.21a.75.75%200%20011.06.02L10%2011.17l3.71-3.94a.75.75%200%20111.08%201.04l-4.25%204.5a.75.75%200%2001-1.08%200l-4.25-4.5a.75.75%200%2001.02-1.06z%27%20clip-rule=%27evenodd%27/%3E%3C/svg%3E)]'
+
 const inputClass = (hasError) =>
   `w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-transparent ${
     hasError ? 'border-red-400 bg-red-50' : 'border-gray-300'
@@ -382,13 +395,13 @@ const ShiftsManagePage = () => {
                 </p>
               </div>
               <div className={`rounded-xl border p-4 ${unscheduledEmployees.length ? 'bg-amber-50 border-amber-200' : 'bg-white border-gray-200'}`}>
-                <p className="text-xs text-gray-500">Chưa có ca nào trong tuần</p>
+                <p className="text-xs text-gray-500">Chưa được phân ca trong tuần</p>
                 {unscheduledEmployees.length ? (
                   <p className="mt-1 text-sm font-medium text-amber-800">
                     {unscheduledEmployees.map((e) => e.full_name).join(', ')}
                   </p>
                 ) : (
-                  <p className="mt-1 text-sm font-medium text-green-700">✓ Ai cũng đã được phân ca</p>
+                  <p className="mt-1 text-sm font-medium text-green-700">✓ Tất cả nhân viên đã có ca</p>
                 )}
               </div>
             </div>
@@ -429,7 +442,7 @@ const ShiftsManagePage = () => {
               <select
                 value={filterEmployeeId}
                 onChange={(e) => setFilterEmployeeId(e.target.value)}
-                className="w-full sm:w-48 px-3 py-1.5 border border-gray-300 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-pink-500"
+                className={`w-full sm:w-52 py-1.5 border border-gray-200 rounded-xl text-sm text-gray-700 bg-white hover:border-pink-300 focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-pink-500 ${SELECT_ARROW}`}
               >
                 <option value="">Tất cả nhân viên</option>
                 {employees.map((e) => (
@@ -465,18 +478,18 @@ const ShiftsManagePage = () => {
 
               {/* Bảng trên màn hình Desktop */}
               <div className="hidden lg:block bg-white rounded-xl border border-gray-200 shadow-sm overflow-x-auto">
-                <table className="w-full border-collapse text-left">
+                <table className="w-full table-fixed border-collapse text-left">
                   <thead>
                     <tr className="bg-gray-50 border-b border-gray-200 text-gray-800 text-xs uppercase tracking-wider">
-                      <th className="p-3 border-r border-gray-200 w-44 sticky left-0 bg-gray-50 z-10">Khung ca làm việc</th>
+                      <th className="p-3 border-r border-gray-200 w-28 sticky left-0 bg-gray-50 z-10">Ca làm việc</th>
                       {weekDaysList.map((day) => (
                         <th
                           key={day.dateStr}
-                          className={`p-3 text-center border-r border-gray-200 last:border-r-0 ${
+                          className={`p-2 text-center border-r border-gray-200 last:border-r-0 ${
                             day.isToday ? 'bg-pink-50 text-pink-800 font-bold' : ''
                           }`}
                         >
-                          <div>{day.label}</div>
+                          <div>{day.label}{day.isToday && <span className="ml-1 normal-case text-[10px] bg-pink-600 text-white rounded px-1 py-0.5 align-middle">Hôm nay</span>}</div>
                           <div className="text-[11px] font-normal text-gray-500">{day.displayDate}</div>
                         </th>
                       ))}
@@ -510,16 +523,22 @@ const ShiftsManagePage = () => {
                               }`}
                             >
                               <div className="space-y-1.5 min-h-[50px]">
+                                {assigned.length > 0 && (
+                                  <div className="text-[10px] font-medium text-gray-400 text-right">{assigned.length} người</div>
+                                )}
                                 {assigned.map((rec) => (
                                   <div
                                     key={rec.id}
-                                    className="group flex items-center justify-between bg-pink-100 hover:bg-pink-200 text-pink-900 px-2 py-1 rounded text-xs transition-colors shadow-2xs"
+                                    title={rec.full_name}
+                                    className={`group flex items-center justify-between border px-2 py-1 rounded text-xs transition-colors ${
+                                      EMP_COLORS[Math.max(0, employees.findIndex((e) => e.id === rec.employee_id)) % EMP_COLORS.length]
+                                    }`}
                                   >
                                     <span className="truncate font-medium">{rec.full_name}</span>
                                     <button
                                       type="button"
                                       onClick={() => handleDeleteAssignment(rec)}
-                                      className="text-pink-400 hover:text-red-600 font-bold ml-1 px-1 rounded transition-colors"
+                                      className="shrink-0 opacity-50 hover:opacity-100 hover:text-red-600 font-bold ml-1 px-1 rounded transition-colors"
                                       title="Xóa phân ca"
                                     >
                                       ×

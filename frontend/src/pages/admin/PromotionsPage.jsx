@@ -19,6 +19,11 @@ const statusOf = (p, today) => {
   return { label: 'Đang áp dụng', style: 'bg-emerald-50 text-emerald-700 border-emerald-200' }
 }
 
+const FILTERS = ['Tất cả', 'Đang áp dụng', 'Sắp diễn ra', 'Hết hạn', 'Đã tắt']
+
+// Số ngày còn lại tính đến hết ngày kết thúc (0 = hết hạn hôm nay)
+const daysLeft = (p, today) => Math.round((new Date(`${ymd(p.end_date)}T00:00:00`) - new Date(`${today}T00:00:00`)) / 86400000)
+
 /** Admin: chương trình khuyến mãi tự động áp dụng khi lập hóa đơn */
 const PromotionsPage = () => {
   const toast = useToast()
@@ -30,7 +35,9 @@ const PromotionsPage = () => {
   const [form, setForm] = useState(EMPTY)
   const [errors, setErrors] = useState({})
   const [saving, setSaving] = useState(false)
+  const [filter, setFilter] = useState('Tất cả')
   const today = new Date().toLocaleDateString('en-CA')
+  const visible = filter === 'Tất cả' ? items : items.filter((p) => statusOf(p, today).label === filter)
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -110,8 +117,29 @@ const PromotionsPage = () => {
 
       {error && <div className="bg-red-50 border border-red-200 rounded-lg px-4 py-3 text-sm text-red-700" role="alert">{error}</div>}
 
+      {!loading && items.length > 0 && (
+        <div className="flex flex-wrap gap-2">
+          {FILTERS.map((f) => {
+            const count = f === 'Tất cả' ? items.length : items.filter((p) => statusOf(p, today).label === f).length
+            return (
+              <button key={f} type="button" onClick={() => setFilter(f)}
+                className={`px-3.5 py-1.5 rounded-full text-sm border transition ${filter === f ? 'bg-pink-600 border-pink-600 text-white font-medium' : 'bg-white border-gray-200 text-gray-600 hover:border-pink-300 hover:text-pink-700'}`}>
+                {f} <span className={filter === f ? 'text-pink-100' : 'text-gray-400'}>{count}</span>
+              </button>
+            )
+          })}
+        </div>
+      )}
+
       {loading ? <ListSkeleton rows={4} /> : items.length === 0 ? (
-        <div className="bg-white border border-dashed border-gray-300 rounded-2xl p-10 text-center text-sm text-gray-500">Chưa có chương trình khuyến mãi nào.</div>
+        <div className="bg-white border border-dashed border-gray-300 rounded-2xl p-12 text-center">
+          <p className="text-3xl mb-2">🎁</p>
+          <p className="font-medium text-gray-900">Chưa có chương trình khuyến mãi nào</p>
+          <p className="text-sm text-gray-500 mt-1">Tạo chương trình đầu tiên, hệ thống sẽ tự áp dụng khi lập hóa đơn.</p>
+          <button type="button" onClick={openCreate} className="mt-4 px-4 py-2 rounded-lg bg-pink-600 text-white text-sm font-medium hover:bg-pink-700">+ Thêm khuyến mãi</button>
+        </div>
+      ) : visible.length === 0 ? (
+        <div className="bg-white border border-dashed border-gray-300 rounded-2xl p-10 text-center text-sm text-gray-500">Không có chương trình nào ở trạng thái "{filter}".</div>
       ) : (
         <div className="bg-white rounded-xl border border-gray-200 overflow-x-auto">
           <table className="w-full text-sm">
@@ -126,14 +154,16 @@ const PromotionsPage = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
-              {items.map((p) => {
+              {visible.map((p) => {
                 const st = statusOf(p, today)
+                const left = daysLeft(p, today)
+                const soon = st.label === 'Đang áp dụng' && left <= 3
                 return (
                   <tr key={p.id}>
                     <td className="px-4 py-3 font-medium text-gray-900">{p.name}</td>
-                    <td className="px-4 py-3 text-gray-700">{valueText(p)}{Number(p.min_invoice) > 0 && <span className="block text-xs text-gray-500">HĐ từ {formatVND(p.min_invoice)}</span>}</td>
+                    <td className="px-4 py-3"><span className="text-base font-bold text-pink-700">{valueText(p)}</span>{Number(p.min_invoice) > 0 && <span className="block text-xs text-gray-500">Hóa đơn từ {formatVND(p.min_invoice)}</span>}</td>
                     <td className="px-4 py-3 text-gray-700">{p.service_name || 'Mọi dịch vụ'}</td>
-                    <td className="px-4 py-3 text-gray-700 whitespace-nowrap">{formatDate(ymd(p.start_date))} – {formatDate(ymd(p.end_date))}</td>
+                    <td className="px-4 py-3 text-gray-700 whitespace-nowrap">{formatDate(ymd(p.start_date))} – {formatDate(ymd(p.end_date))}{soon && <span className="block mt-0.5 text-xs font-medium text-orange-600">{left === 0 ? 'Hết hạn hôm nay' : `Còn ${left} ngày`}</span>}</td>
                     <td className="px-4 py-3"><span className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-medium border ${st.style}`}>{st.label}</span></td>
                     <td className="px-4 py-3">
                       <div className="flex justify-end gap-1.5">
