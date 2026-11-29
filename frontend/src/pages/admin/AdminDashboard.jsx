@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { getAdminDashboard } from '../../api/reportsApi'
 import { useAuth } from '../../contexts/AuthContext'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import {
   PieChart,
   Pie,
@@ -25,6 +25,7 @@ const formatVND = (amount) =>
 
 const AdminDashboard = () => {
   const { user } = useAuth()
+  const navigate = useNavigate()
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -79,6 +80,7 @@ const AdminDashboard = () => {
   }
 
   const statusPieData = (data?.appointments_today_by_status || []).map((item) => ({
+    status: item.status,
     name: STATUS_LABELS[item.status]?.label || item.status,
     value: item.count,
     color: STATUS_LABELS[item.status]?.color || '#6b7280',
@@ -112,49 +114,81 @@ const AdminDashboard = () => {
 
       {/* 4 Thẻ số liệu chính */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-xs">
-          <div className="w-10 h-10 rounded-xl flex items-center justify-center text-xl text-green-600 bg-green-50 mb-3">
-            💵
+        <Link
+          to="/admin/reports?range=today"
+          className="block bg-white rounded-2xl border border-gray-200 p-5 shadow-xs hover:border-pink-300 hover:shadow-md transition group"
+        >
+          <div className="flex items-center justify-between mb-3">
+            <div className="w-10 h-10 rounded-xl flex items-center justify-center text-xl text-green-600 bg-green-50">
+              💵
+            </div>
+            <span className="text-xs text-gray-400 group-hover:text-pink-600 transition">Xem báo cáo →</span>
           </div>
           <p className="text-sm text-gray-500">Doanh thu hôm nay</p>
           <p className="text-2xl font-bold text-gray-900 mt-1">{formatVND(data?.revenue_today)}</p>
-        </div>
+        </Link>
 
-        <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-xs">
-          <div className="w-10 h-10 rounded-xl flex items-center justify-center text-xl text-pink-600 bg-pink-50 mb-3">
-            📅
+        <Link
+          to="/admin/appointments?date=today"
+          className="block bg-white rounded-2xl border border-gray-200 p-5 shadow-xs hover:border-pink-300 hover:shadow-md transition group"
+        >
+          <div className="flex items-center justify-between mb-3">
+            <div className="w-10 h-10 rounded-xl flex items-center justify-center text-xl text-pink-600 bg-pink-50">
+              📅
+            </div>
+            <span className="text-xs text-gray-400 group-hover:text-pink-600 transition">Xem lịch hẹn →</span>
           </div>
           <p className="text-sm text-gray-500">Lịch hẹn hôm nay</p>
           <p className="text-2xl font-bold text-gray-900 mt-1">{data?.appointments_today_total || 0} lịch</p>
-        </div>
+        </Link>
 
-        <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-xs">
-          <div className="w-10 h-10 rounded-xl flex items-center justify-center text-xl text-pink-600 bg-pink-50 mb-3">
-            💰
+        <Link
+          to="/admin/reports?range=month"
+          className="block bg-white rounded-2xl border border-gray-200 p-5 shadow-xs hover:border-pink-300 hover:shadow-md transition group"
+        >
+          <div className="flex items-center justify-between mb-3">
+            <div className="w-10 h-10 rounded-xl flex items-center justify-center text-xl text-pink-600 bg-pink-50">
+              💰
+            </div>
+            <span className="text-xs text-gray-400 group-hover:text-pink-600 transition">Xem báo cáo →</span>
           </div>
           <p className="text-sm text-gray-500">Doanh thu tháng này</p>
           <p className="text-2xl font-bold text-gray-900 mt-1">{formatVND(data?.revenue_month)}</p>
-        </div>
+        </Link>
 
-        <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-xs">
-          <div className="w-10 h-10 rounded-xl flex items-center justify-center text-xl text-red-600 bg-red-50 mb-3">
-            ⚠️
+        <Link
+          to="/admin/incidents?status=open"
+          className="block bg-white rounded-2xl border border-gray-200 p-5 shadow-xs hover:border-red-300 hover:shadow-md transition group"
+        >
+          <div className="flex items-center justify-between mb-3">
+            <div className="w-10 h-10 rounded-xl flex items-center justify-center text-xl text-red-600 bg-red-50">
+              ⚠️
+            </div>
+            <span className="text-xs text-gray-400 group-hover:text-red-600 transition">Xử lý sự cố →</span>
           </div>
           <p className="text-sm text-gray-500">Sự cố đang mở</p>
           <p className="text-2xl font-bold text-red-600 mt-1">{data?.open_incidents || 0}</p>
-        </div>
+        </Link>
       </div>
 
       {/* Biểu đồ tròn lịch hôm nay & Danh sách nhân viên trực */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Biểu đồ tròn trạng thái lịch */}
-        <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-xs">
-          <h2 className="text-base font-semibold text-gray-900 mb-4">Trạng thái lịch hẹn hôm nay</h2>
+        <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-xs flex flex-col">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-base font-semibold text-gray-900">Trạng thái lịch hẹn hôm nay</h2>
+            <Link to="/admin/appointments?date=today" className="text-xs font-medium text-pink-600 hover:underline">
+              Xem tất cả →
+            </Link>
+          </div>
           {statusPieData.length === 0 ? (
-            <div className="flex flex-col items-center justify-center h-64 text-gray-400">
+            <Link
+              to="/admin/appointments?date=today"
+              className="flex flex-col items-center justify-center h-64 text-gray-400 hover:text-pink-600 hover:bg-pink-50/40 rounded-xl transition"
+            >
               <span className="text-3xl mb-2">🗓️</span>
               <p>Chưa có lịch hẹn nào trong hôm nay.</p>
-            </div>
+            </Link>
           ) : (
             <div className="h-64">
               <ResponsiveContainer width="100%" height="100%">
@@ -168,6 +202,13 @@ const AdminDashboard = () => {
                     innerRadius={55}
                     outerRadius={80}
                     paddingAngle={4}
+                    className="cursor-pointer outline-none"
+                    onClick={(entry) => {
+                      const st = entry?.status || entry?.payload?.status
+                      if (st) {
+                        navigate(`/admin/appointments?date=today&status=${st}`)
+                      }
+                    }}
                   >
                     {statusPieData.map((entry, index) => (
                       <Cell key={`cell-${index}`} fill={entry.color} />
@@ -183,16 +224,28 @@ const AdminDashboard = () => {
 
         {/* Nhân viên trực ca hôm nay */}
         <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-xs flex flex-col">
-          <h2 className="text-base font-semibold text-gray-900 mb-4">Nhân viên trong ca hôm nay</h2>
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-base font-semibold text-gray-900">Nhân viên trong ca hôm nay</h2>
+            <Link to="/admin/shifts" className="text-xs font-medium text-pink-600 hover:underline">
+              Quản lý ca →
+            </Link>
+          </div>
           {(!data?.on_duty_employees_today || data.on_duty_employees_today.length === 0) ? (
-            <div className="flex-1 flex flex-col items-center justify-center text-gray-400 py-8">
+            <Link
+              to="/admin/shifts"
+              className="flex-1 flex flex-col items-center justify-center text-gray-400 hover:text-pink-600 hover:bg-pink-50/40 rounded-xl py-8 transition"
+            >
               <span className="text-3xl mb-2">⏰</span>
               <p>Hôm nay chưa có nhân viên nào được phân ca.</p>
-            </div>
+            </Link>
           ) : (
             <div className="overflow-y-auto max-h-64 divide-y divide-gray-100">
               {data.on_duty_employees_today.map((shift, idx) => (
-                <div key={idx} className="py-3 flex items-center justify-between">
+                <Link
+                  key={idx}
+                  to="/admin/shifts"
+                  className="py-3 px-2 -mx-2 rounded-xl flex items-center justify-between hover:bg-pink-50/50 transition"
+                >
                   <div>
                     <p className="font-medium text-gray-800 text-sm">{shift.employee_name}</p>
                     <p className="text-xs text-gray-500">
@@ -202,7 +255,7 @@ const AdminDashboard = () => {
                   <span className="text-xs px-2.5 py-1 rounded-full bg-green-50 text-green-700 font-medium">
                     Đang trực
                   </span>
-                </div>
+                </Link>
               ))}
             </div>
           )}

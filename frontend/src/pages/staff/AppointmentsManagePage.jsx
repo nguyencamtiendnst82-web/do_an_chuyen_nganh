@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import axiosClient from '../../api/axiosClient'
 import { useAuth } from '../../contexts/AuthContext'
 import { useToast, useConfirm } from '../../components/Feedback'
@@ -25,6 +26,7 @@ const selectClass = 'px-3 py-2 border border-gray-300 rounded-lg text-sm bg-whit
  */
 const AppointmentsManagePage = () => {
   const { user } = useAuth()
+  const [searchParams] = useSearchParams()
   const toast = useToast()
   const confirm = useConfirm()
   const isStaff = user?.role_name === 'staff'
@@ -33,9 +35,12 @@ const AppointmentsManagePage = () => {
 
   const [items, setItems] = useState([])
   const [pagination, setPagination] = useState({ total: 0, page: 1, total_pages: 1 })
-  const [date, setDate] = useState(todayStr())
+  const [date, setDate] = useState(() => {
+    const d = searchParams.get('date')
+    return !d || d === 'today' ? todayStr() : d
+  })
   const [allDates, setAllDates] = useState(false)
-  const [status, setStatus] = useState('')
+  const [status, setStatus] = useState(() => searchParams.get('status') || '')
   const [search, setSearch] = useState('')
   const [mine, setMine] = useState(false)
   const [page, setPage] = useState(1)

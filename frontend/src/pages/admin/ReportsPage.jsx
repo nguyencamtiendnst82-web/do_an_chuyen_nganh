@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import {
   getRevenueReport,
   getServicesReport,
@@ -24,9 +25,17 @@ const formatVND = (val) =>
   new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(val || 0)
 
 const ReportsPage = () => {
+  const [searchParams] = useSearchParams()
   const [activeTab, setActiveTab] = useState('revenue')
   const [dateRange, setDateRange] = useState(() => {
     const today = vietnamYmd()
+    const range = searchParams.get('range')
+    if (range === 'today') {
+      return { from: today, to: today, groupBy: 'day' }
+    }
+    if (range === 'month') {
+      return { from: `${today.slice(0, 7)}-01`, to: today, groupBy: 'day' }
+    }
     return {
       from: addDays(today, -30),
       to: today,

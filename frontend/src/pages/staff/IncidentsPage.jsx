@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import axiosClient from '../../api/axiosClient'
 import { useAuth } from '../../contexts/AuthContext'
 import { useToast } from '../../components/Feedback'
@@ -277,10 +278,11 @@ const IncidentDetailModal = ({ incident, canEdit, onClose, onDone }) => {
  */
 const IncidentsPage = () => {
   const { user } = useAuth()
+  const [searchParams] = useSearchParams()
   const isAdmin = user?.role_name === 'admin'
   const [items, setItems] = useState([])
   const [pagination, setPagination] = useState({ total: 0, page: 1, total_pages: 1 })
-  const [status, setStatus] = useState('')
+  const [status, setStatus] = useState(() => searchParams.get('status') || '')
   const [severity, setSeverity] = useState('')
   const [page, setPage] = useState(1)
   const [loading, setLoading] = useState(true)
