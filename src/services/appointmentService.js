@@ -1048,6 +1048,7 @@ export const updateAppointmentStatus = async (actor, rawId, body, req) => {
 
 export default {
   assertStaffOwnsAppointment,
+  getOpenDates,
   getAvailability,
   createAppointment,
   getAppointmentById,

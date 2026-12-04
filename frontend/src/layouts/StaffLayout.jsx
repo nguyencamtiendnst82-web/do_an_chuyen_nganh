@@ -24,7 +24,6 @@ const StaffLayout = () => {
     { to: '/staff/shifts', label: 'Ca làm của tôi', icon: '🕒' },
     { to: '/staff/pets', label: 'Hồ sơ thú cưng', icon: '🐶' },
     { to: '/staff/services', label: 'Dịch vụ', icon: '🛁' },
-    { to: '/profile', label: 'Hồ sơ cá nhân', icon: '🧑' },
   ]
   const Sidebar = ({ mobile = false }) => (
     <aside
@@ -45,18 +44,27 @@ const StaffLayout = () => {
         </div>
 
         {/* User info */}
-        <div className="px-4 py-4 border-b border-gray-100">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-full bg-pink-100 flex items-center justify-center text-pink-600 font-bold text-sm overflow-hidden shrink-0">
-             {user?.avatar_url
-             ? <img src={user.avatar_url} alt="Ảnh đại diện" className="w-9 h-9 rounded-full object-cover" />
-    : user?.full_name?.[0]?.toUpperCase() || 'S'
-  }
-</div>
-            <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium text-gray-800 truncate">{user?.full_name}</p>
-              <p className="text-xs text-gray-500 truncate">{user?.email}</p>
-            </div>
+        <div className="px-3 py-3 border-b border-gray-100">
+          <div className="flex items-center gap-2">
+            <NavLink
+              to="/profile"
+              onClick={() => setSidebarOpen(false)}
+              title="Hồ sơ cá nhân"
+              className={({ isActive }) =>
+                `flex-1 min-w-0 flex items-center gap-3 p-1.5 rounded-xl transition-colors ${isActive ? 'bg-pink-50' : 'hover:bg-gray-50'}`
+              }
+            >
+              <div className="w-9 h-9 rounded-full bg-pink-100 flex items-center justify-center text-pink-600 font-bold text-sm overflow-hidden shrink-0">
+                {user?.avatar_url
+                  ? <img src={user.avatar_url} alt="Ảnh đại diện" className="w-9 h-9 rounded-full object-cover" />
+                  : user?.full_name?.[0]?.toUpperCase() || 'S'
+                }
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-medium text-gray-800 truncate">{user?.full_name}</p>
+                <p className="text-xs text-pink-600 truncate">Hồ sơ cá nhân →</p>
+              </div>
+            </NavLink>
             <NotificationBell placement="sidebar" />
           </div>
         </div>
