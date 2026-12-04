@@ -8,7 +8,7 @@ import SlotPicker from '../../components/SlotPicker'
 import OpenDatePicker from '../../components/OpenDatePicker'
 import { CardSkeletonGrid } from '../../components/Skeleton'
 import { formatVND, errorMessage, mapFieldErrors, SPECIES_LABEL } from '../../utils/format'
-import { todayStr, addDays, formatDateLong, sumDuration, sumPrice } from '../../utils/appointment'
+import { todayStr, formatDateLong, sumDuration, sumPrice } from '../../utils/appointment'
 
 const STEPS = ['Thú cưng', 'Dịch vụ', 'Ngày & giờ', 'Xác nhận']
 

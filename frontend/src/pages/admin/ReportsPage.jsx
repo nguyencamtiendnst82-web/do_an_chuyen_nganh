@@ -6,10 +6,10 @@ import {
   getEmployeesReport,
   getAppointmentsReport,
   getCustomersReport,
-  exportReportCsv,
   exportReportXlsx,
 } from '../../api/reportsApi'
 import { addDays, vietnamYmd } from '../../utils/date'
+import { formatVND } from '../../utils/format'
 import {
   BarChart,
   Bar,
@@ -20,9 +20,6 @@ import {
   Legend,
   ResponsiveContainer,
 } from 'recharts'
-
-const formatVND = (val) =>
-  new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(val || 0)
 
 const ReportsPage = () => {
   const [searchParams] = useSearchParams()

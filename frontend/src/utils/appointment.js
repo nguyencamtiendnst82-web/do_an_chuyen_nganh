@@ -1,4 +1,5 @@
 /** Tiện ích cho phân hệ lịch hẹn (ngày dạng 'YYYY-MM-DD', giờ dạng 'HH:MM' hoặc 'HH:MM:SS') */
+import { localYmd, addDays, formatDateVN, formatDateLong } from './date'
 
 export const STATUS_LABEL = {
   pending: 'Chờ xác nhận',
@@ -31,32 +32,9 @@ export const NEXT_ACTION = {
 
 export const ACTIVE_STATUSES = ['pending', 'confirmed', 'checked_in', 'in_progress']
 
-const pad = (n) => String(n).padStart(2, '0')
-
-/** Date → 'YYYY-MM-DD' theo giờ địa phương (không dùng toISOString vì bị lệch múi giờ) */
-export const ymd = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
-
-export const todayStr = () => ymd(new Date())
-
-export const addDays = (dateStr, days) => {
-  const [y, m, d] = dateStr.split('-').map(Number)
-  return ymd(new Date(y, m - 1, d + days))
-}
-
-/** '2026-11-05' → '05/11/2026' */
-export const formatDate = (s) => {
-  if (!s || !/^\d{4}-\d{2}-\d{2}/.test(s)) return ''
-  const [y, m, d] = s.slice(0, 10).split('-')
-  return `${d}/${m}/${y}`
-}
-
-/** '2026-11-05' → 'Thứ Năm, 05/11/2026' */
-export const formatDateLong = (s) => {
-  if (!s || !/^\d{4}-\d{2}-\d{2}/.test(s)) return ''
-  const [y, m, d] = s.slice(0, 10).split('-').map(Number)
-  const weekday = new Date(y, m - 1, d).toLocaleDateString('vi-VN', { weekday: 'long' })
-  return `${weekday.charAt(0).toUpperCase()}${weekday.slice(1)}, ${pad(d)}/${pad(m)}/${y}`
-}
+export const todayStr = localYmd
+export { addDays, formatDateLong }
+export const formatDate = formatDateVN
 
 /** '09:30:00' → '09:30' */
 export const hm = (t) => (t ? String(t).slice(0, 5) : '')

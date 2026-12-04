@@ -44,7 +44,35 @@ export const getMonday = (ymd = localYmd()) => {
 
 /** YYYY-MM-DD → DD/MM/YYYY */
 export const formatDateVN = (ymd) => {
-  if (!ymd) return ''
+  if (!ymd || !/^\d{4}-\d{2}-\d{2}/.test(ymd)) return ''
   const [y, m, d] = ymd.slice(0, 10).split('-')
   return `${d}/${m}/${y}`
+}
+
+/** '2026-11-05' → 'Thứ Năm, 05/11/2026' */
+export const formatDateLong = (ymd) => {
+  if (!ymd || !/^\d{4}-\d{2}-\d{2}/.test(ymd)) return ''
+  const [y, m, d] = ymd.slice(0, 10).split('-').map(Number)
+  const weekday = new Date(y, m - 1, d).toLocaleDateString('vi-VN', { weekday: 'long' })
+  return `${weekday.charAt(0).toUpperCase()}${weekday.slice(1)}, ${pad(d)}/${pad(m)}/${y}`
+}
+
+/** Số phút tính từ 00:00 theo giờ Việt Nam (Asia/Ho_Chi_Minh) */
+export const getVietnamMinutes = () => {
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Ho_Chi_Minh',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).formatToParts(new Date())
+  const h = Number(parts.find((p) => p.type === 'hour')?.value ?? 0) % 24
+  const m = Number(parts.find((p) => p.type === 'minute')?.value ?? 0)
+  return h * 60 + m
+}
+
+/** 'HH:MM' hoặc 'HH:MM:SS' → số phút từ 00:00 */
+export const toMinutes = (timeStr) => {
+  if (!timeStr) return 0
+  const [h, m] = String(timeStr).slice(0, 5).split(':').map(Number)
+  return h * 60 + m
 }

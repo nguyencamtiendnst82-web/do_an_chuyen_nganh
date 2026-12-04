@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import axiosClient from '../../api/axiosClient'
 import { useAuth } from '../../contexts/AuthContext'
-import { useToast, useConfirm } from '../../components/Feedback'
+import { useToast } from '../../components/Feedback'
 import StatusBadge from '../../components/StatusBadge'
 import AppointmentDetailModal from '../../components/AppointmentDetailModal'
 import CancelModal from '../../components/CancelModal'
@@ -28,7 +28,6 @@ const AppointmentsManagePage = () => {
   const { user } = useAuth()
   const [searchParams] = useSearchParams()
   const toast = useToast()
-  const confirm = useConfirm()
   const isStaff = user?.role_name === 'staff'
   // Nhân viên chỉ thao tác lịch của mình; admin (chủ cửa hàng) chỉ xem, không can thiệp lịch hẹn
   const canAct = (apt) => isStaff && apt.employee_user_id === user?.id

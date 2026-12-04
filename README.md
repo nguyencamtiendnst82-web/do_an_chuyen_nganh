@@ -125,8 +125,9 @@ Quyền được kiểm tra ở **máy chủ** (API trả 403 nếu vượt quy�
 | Hóa đơn, thanh toán | Xem hóa đơn của mình | Lập và ghi nhận thanh toán (lịch của mình) | Xem hóa đơn |
 | Sự cố vận hành | — | Ghi nhận, xem của mình | Xem tất cả, xử lý và đóng sự cố |
 | Dịch vụ và bảng giá | Xem | Xem | Tạo, sửa, ẩn/hiện |
+| Khuyến mãi | Tự động áp dụng trên hóa đơn | — | Tạo, sửa, bật/tắt |
 | Ca làm việc | — | Xem ca của mình | Tạo ca, phân ca |
-| Báo cáo, dashboard, nhật ký hệ thống | — | Dashboard cá nhân | Toàn quyền xem, xuất CSV |
+| Báo cáo, dashboard, nhật ký hệ thống | — | Dashboard cá nhân | Toàn quyền xem, xuất Excel / CSV |
 
 Giao diện:
 - Bảng tài khoản của admin chia hai tab **Nhân viên** và **Khách hàng**; tài khoản quản trị viên không hiển thị.
@@ -140,7 +141,7 @@ Giao diện:
 1. **Khách hàng** (`khachhang1@petspa.com`): thêm thú cưng → **Đặt lịch** (chọn dịch vụ, ngày, giờ) → xem trong **Lịch hẹn của tôi**.
 2. **Nhân viên** (`staff1@petspa.com`): vào **Lịch hẹn** → bấm **Chi tiết** để xem thông tin thú cưng → **Xác nhận → Tiếp nhận → Bắt đầu → Hoàn tất** (nhập ghi chú chăm sóc, ảnh trước/sau) → **Lập hóa đơn** → **Ghi nhận thanh toán**.
 3. **Khách hàng:** xem **Sổ tay chăm sóc**, hóa đơn và thông báo.
-4. **Quản trị viên** (`admin@petspa.com`): xem **Dashboard**, **Báo cáo doanh thu**, **Nhật ký hệ thống**, **Hồ sơ thú cưng** (bấm để xem chi tiết), **Nhân viên & khách hàng** (biểu tượng 👁️ xem chi tiết), **Ca làm việc**, **Dịch vụ**.
+4. **Quản trị viên** (`admin@petspa.com`): xem **Dashboard**, **Báo cáo doanh thu**, **Nhật ký hệ thống**, **Hồ sơ thú cưng** (bấm để xem chi tiết), **Nhân viên & khách hàng** (biểu tượng 👁️ xem chi tiết), **Ca làm việc**, **Dịch vụ**, **Khuyến mãi**.
 
 ---
 
@@ -240,4 +241,5 @@ docs/           API.md, báo cáo kiểm thử
 
 - `docs/API.md`: danh sách API và quyền truy cập.
 - `docs/BAO_CAO_KIEM_THU.md`: báo cáo kiểm thử.
+- `docs/KICH_BAN_DEMO.md`: kịch bản demo theo vai trò.
 - `HUONG_DAN_GOOGLE_LOGIN.md`: cấu hình đăng nhập Google.

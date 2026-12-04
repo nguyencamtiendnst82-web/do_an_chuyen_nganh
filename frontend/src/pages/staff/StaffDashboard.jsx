@@ -3,6 +3,41 @@ import { getStaffDashboard } from '../../api/reportsApi'
 import { useAuth } from '../../contexts/AuthContext'
 import { Link } from 'react-router-dom'
 import AppointmentDetailModal from '../../components/AppointmentDetailModal'
+import { getVietnamMinutes, toMinutes } from '../../utils/date'
+
+const getShiftStatus = (shift, nowMinutes) => {
+  const start = toMinutes(shift.start_time)
+  const end = toMinutes(shift.end_time)
+
+  if (nowMinutes < start) {
+    return {
+      label: 'Sắp bắt đầu',
+      badge: 'bg-amber-500 text-white',
+      card: 'bg-amber-50 border-amber-100',
+      title: 'text-amber-900',
+      text: 'text-amber-700',
+      note: 'text-amber-600',
+    }
+  }
+  if (nowMinutes >= end) {
+    return {
+      label: 'Đã kết thúc',
+      badge: 'bg-gray-400 text-white',
+      card: 'bg-gray-50 border-gray-200 opacity-70',
+      title: 'text-gray-700',
+      text: 'text-gray-500',
+      note: 'text-gray-400',
+    }
+  }
+  return {
+    label: 'Đang làm việc',
+    badge: 'bg-pink-600 text-white',
+    card: 'bg-pink-50 border-pink-100',
+    title: 'text-pink-900',
+    text: 'text-pink-700',
+    note: 'text-pink-600',
+  }
+}
 
 const StaffDashboard = () => {
   const { user } = useAuth()
@@ -10,6 +45,7 @@ const StaffDashboard = () => {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [detailId, setDetailId] = useState(null)
+  const [nowMinutes, setNowMinutes] = useState(getVietnamMinutes)
 
   const fetchStats = async () => {
     setLoading(true)
@@ -28,6 +64,13 @@ const StaffDashboard = () => {
     fetchStats()
   }, [])
 
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setNowMinutes(getVietnamMinutes())
+    }, 60_000)
+    return () => clearInterval(timer)
+  }, [])
+
   if (loading) {
     return (
       <div className="space-y-6 animate-pulse">
@@ -43,7 +86,6 @@ const StaffDashboard = () => {
 
   const todayApts = data?.my_appointments_today || []
   const completedToday = todayApts.filter((a) => a.status === 'completed').length
-  const pendingOrInProgress = todayApts.filter((a) => ['confirmed', 'checked_in', 'in_progress'].includes(a.status)).length
 
   return (
     <div className="space-y-6">
@@ -114,22 +156,25 @@ const StaffDashboard = () => {
           <h2 className="text-base font-semibold text-gray-900">Ca làm việc hôm nay</h2>
           <span className="text-xs font-medium text-pink-600 group-hover:underline">Ca làm của tôi →</span>
         </div>
-        {data?.my_shift_today ? (
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-xl bg-pink-50 border border-pink-100">
-            <div>
-              <p className="font-bold text-pink-900 text-lg">{data.my_shift_today.shift_name}</p>
-              <p className="text-sm text-pink-700 mt-0.5">
-                Thời gian: <span className="font-medium">{data.my_shift_today.start_time.slice(0, 5)} - {data.my_shift_today.end_time.slice(0, 5)}</span>
-              </p>
-              {data.my_shift_today.notes && (
-                <p className="text-xs text-pink-600 mt-1 italic">Ghi chú: {data.my_shift_today.notes}</p>
-              )}
+        {data?.my_shift_today ? (() => {
+          const shiftStatus = getShiftStatus(data.my_shift_today, nowMinutes)
+          return (
+            <div className={`flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-xl border transition ${shiftStatus.card}`}>
+              <div>
+                <p className={`font-bold text-lg ${shiftStatus.title}`}>{data.my_shift_today.shift_name}</p>
+                <p className={`text-sm mt-0.5 ${shiftStatus.text}`}>
+                  Thời gian: <span className="font-medium">{data.my_shift_today.start_time.slice(0, 5)} - {data.my_shift_today.end_time.slice(0, 5)}</span>
+                </p>
+                {data.my_shift_today.notes && (
+                  <p className={`text-xs mt-1 italic ${shiftStatus.note}`}>Ghi chú: {data.my_shift_today.notes}</p>
+                )}
+              </div>
+              <span className={`px-3 py-1 rounded-full text-xs font-semibold self-start sm:self-auto ${shiftStatus.badge}`}>
+                {shiftStatus.label}
+              </span>
             </div>
-            <span className="px-3 py-1 bg-pink-600 text-white rounded-full text-xs font-semibold self-start sm:self-auto">
-              Đang trong lịch làm việc
-            </span>
-          </div>
-        ) : (
+          )
+        })() : (
           <div className="p-6 text-center text-gray-400 bg-gray-50 rounded-xl group-hover:text-pink-600 group-hover:bg-pink-50/40 transition">
             Hôm nay bạn không có phân ca làm việc nào.
           </div>

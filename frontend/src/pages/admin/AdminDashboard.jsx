@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react'
 import { getAdminDashboard } from '../../api/reportsApi'
 import { useAuth } from '../../contexts/AuthContext'
+import { formatVND } from '../../utils/format'
+import { getVietnamMinutes, toMinutes } from '../../utils/date'
 import { Link, useNavigate } from 'react-router-dom'
 import {
   PieChart,
@@ -20,8 +22,18 @@ const STATUS_LABELS = {
   cancelled: { label: 'Đã hủy', color: '#ef4444' },
 }
 
-const formatVND = (amount) =>
-  new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(amount || 0)
+const getShiftStatus = (shift, nowMinutes) => {
+  const start = toMinutes(shift.start_time)
+  const end = toMinutes(shift.end_time)
+
+  if (nowMinutes < start) {
+    return { order: 1, label: 'Sắp vào ca', badge: 'bg-amber-50 text-amber-700', row: '' }
+  }
+  if (nowMinutes >= end) {
+    return { order: 2, label: 'Đã xong ca', badge: 'bg-gray-100 text-gray-500', row: 'opacity-60' }
+  }
+  return { order: 0, label: 'Đang trực', badge: 'bg-green-50 text-green-700', row: '' }
+}
 
 const AdminDashboard = () => {
   const { user } = useAuth()
@@ -29,6 +41,7 @@ const AdminDashboard = () => {
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [nowMinutes, setNowMinutes] = useState(getVietnamMinutes)
 
   const fetchStats = async () => {
     setLoading(true)
@@ -45,6 +58,13 @@ const AdminDashboard = () => {
 
   useEffect(() => {
     fetchStats()
+  }, [])
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setNowMinutes(getVietnamMinutes())
+    }, 60_000)
+    return () => clearInterval(timer)
   }, [])
 
   if (loading) {
@@ -239,24 +259,27 @@ const AdminDashboard = () => {
               <p>Hôm nay chưa có nhân viên nào được phân ca.</p>
             </Link>
           ) : (
-            <div className="overflow-y-auto max-h-64 divide-y divide-gray-100">
-              {data.on_duty_employees_today.map((shift, idx) => (
-                <Link
-                  key={idx}
-                  to="/admin/shifts"
-                  className="py-3 px-2 -mx-2 rounded-xl flex items-center justify-between hover:bg-pink-50/50 transition"
-                >
-                  <div>
-                    <p className="font-medium text-gray-800 text-sm">{shift.employee_name}</p>
-                    <p className="text-xs text-gray-500">
-                      {shift.shift_name} ({shift.start_time.slice(0, 5)} - {shift.end_time.slice(0, 5)})
-                    </p>
-                  </div>
-                  <span className="text-xs px-2.5 py-1 rounded-full bg-green-50 text-green-700 font-medium">
-                    Đang trực
-                  </span>
-                </Link>
-              ))}
+            <div className="overflow-y-auto overflow-x-hidden max-h-64 divide-y divide-gray-100">
+              {data.on_duty_employees_today
+                .map((shift) => ({ shift, status: getShiftStatus(shift, nowMinutes) }))
+                .sort((a, b) => a.status.order - b.status.order)
+                .map(({ shift, status }, idx) => (
+                  <Link
+                    key={idx}
+                    to="/admin/shifts"
+                    className={`py-3 px-2 rounded-xl flex items-center justify-between gap-3 hover:bg-pink-50/50 transition ${status.row}`}
+                  >
+                    <div className="min-w-0 flex-1">
+                      <p className="font-medium text-gray-800 text-sm truncate">{shift.employee_name}</p>
+                      <p className="text-xs text-gray-500 truncate">
+                        {shift.shift_name} ({shift.start_time.slice(0, 5)} - {shift.end_time.slice(0, 5)})
+                      </p>
+                    </div>
+                    <span className={`text-xs px-2.5 py-1 rounded-full font-medium shrink-0 ${status.badge}`}>
+                      {status.label}
+                    </span>
+                  </Link>
+                ))}
             </div>
           )}
         </div>

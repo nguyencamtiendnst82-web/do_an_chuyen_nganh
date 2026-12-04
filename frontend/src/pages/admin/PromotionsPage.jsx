@@ -5,6 +5,7 @@ import { ListSkeleton } from '../../components/Skeleton'
 import { useToast } from '../../components/Feedback'
 import { formatVND, errorMessage, mapFieldErrors } from '../../utils/format'
 import { formatDate } from '../../utils/appointment'
+import { localYmd } from '../../utils/date'
 
 const inputClass = 'w-full px-3 py-2 border border-gray-300 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-pink-500'
 const EMPTY = { name: '', discount_type: 'percent', discount_value: '', service_id: '', min_invoice: '', start_date: '', end_date: '' }
@@ -36,7 +37,7 @@ const PromotionsPage = () => {
   const [errors, setErrors] = useState({})
   const [saving, setSaving] = useState(false)
   const [filter, setFilter] = useState('Tất cả')
-  const today = new Date().toLocaleDateString('en-CA')
+  const today = localYmd()
   const visible = filter === 'Tất cả' ? items : items.filter((p) => statusOf(p, today).label === filter)
 
   const load = useCallback(async () => {

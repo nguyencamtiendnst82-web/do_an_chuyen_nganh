@@ -5,7 +5,7 @@ import OpenDatePicker from './OpenDatePicker'
 import SlotPicker from './SlotPicker'
 import { useToast } from './Feedback'
 import { errorMessage } from '../utils/format'
-import { todayStr, addDays, formatDate, hm } from '../utils/appointment'
+import { formatDate, hm } from '../utils/appointment'
 
 /**
  * RescheduleModal: đổi ngày/giờ lịch hẹn. Cần appointment.details (lấy từ GET /appointments/:id)

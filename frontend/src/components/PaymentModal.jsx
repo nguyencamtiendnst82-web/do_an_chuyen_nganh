@@ -34,9 +34,8 @@ const PaymentModal = ({ invoice, onClose, onSuccess }) => {
         .then((res) => {
           setVietqrData(res.data.data);
         })
-        .catch((err) => {
+        .catch(() => {
           // Nếu đã thanh toán đủ thì getVietQR có thể trả 400
-          console.warn('Không tải được VietQR:', err);
         })
         .finally(() => {
           setLoadingQR(false);
